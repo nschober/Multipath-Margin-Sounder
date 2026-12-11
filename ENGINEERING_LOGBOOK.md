@@ -138,6 +138,16 @@ started to separate a host build/concurrency issue from source errors. Preserve
 the failed command output in build-verified/log before cleanup. Next action:
 record the final serialized build result, including compiler diagnostics if any.
 
+Amendment, 2026-12-11: the original Node-A configuration subsequently produced
+an ELF and valid binary image under ESP-IDF 5.4.2. This confirms source/API
+compatibility, not radio behavior. A review then found that UART output in the
+Wi-Fi receive callback and multiple outstanding ESP-NOW sends were unsuitable
+for a controlled experiment. Firmware revision B moves receive logging into a
+FreeRTOS queue/logger task, validates source MAC, uses one outstanding send,
+and expands the transmitted timestamp to 64 bits. Revision B has not completed
+a clean build because repeated host Ninja runs show premature build-file
+recovery after interrupted jobs; it must be compiled before flashing.
+
 ### 2026-12-11 — SCM-001 source-control initialization
 
 Status: completed locally; remote publication pending. A Git repository was
