@@ -1,0 +1,9 @@
+menu "Link-margin motion experiment"
+config LM_ROLE_TX
+    bool "Node A transmitter (Node B receiver)"
+    default y
+config LM_CHANNEL
+    int "Fixed 2.4 GHz Wi-Fi channel"
+    range 1 13
+    default 6
+endmenu
