@@ -1,0 +1,7 @@
+{
+  "windows": [
+    {"label": "empty_train", "kind": "empty", "start_us": 0, "end_us": 60000000},
+    {"label": "moving_held_out", "kind": "motion", "start_us": 60000000, "end_us": 360000000},
+    {"label": "empty_held_out", "kind": "empty", "start_us": 360000000, "end_us": 660000000}
+  ]
+}
