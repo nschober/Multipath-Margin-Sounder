@@ -9,6 +9,7 @@
 #include "esp_wifi.h"
 #include "esp_wifi_types.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
 #include "freertos/task.h"
 #include "nvs_flash.h"
 
@@ -19,8 +20,14 @@ static const uint8_t node_a_mac[ESP_NOW_ETH_ALEN] = {0x4c,0xc3,0x82,0x28,0x3a,0x
 static const uint8_t node_b_mac[ESP_NOW_ETH_ALEN] = {0x4c,0xc3,0x82,0x15,0x79,0x5c};
 typedef struct __attribute__((packed)) {
     uint32_t magic; uint16_t condition; uint16_t sequence;
-    uint8_t rate_id; uint8_t power_quarter_dbm; uint32_t tx_time_us;
+    uint8_t rate_id; uint8_t power_quarter_dbm; uint64_t tx_time_us;
 } probe_t;
+typedef struct {
+    probe_t probe;
+    int8_t rssi;
+    int8_t noise;
+    int64_t rx_time_us;
+} rx_event_t;
 typedef struct { wifi_phy_rate_t rate; const char *name; } rate_profile_t;
 static const rate_profile_t rates[] = {
     {WIFI_PHY_RATE_1M_L, "1M_L"}, {WIFI_PHY_RATE_11M_L, "11M_L"},
@@ -30,18 +37,35 @@ static const rate_profile_t rates[] = {
 static const int8_t powers[] = {8,34,52,72};
 static const uint8_t *peer_mac = CONFIG_LM_ROLE_TX ? node_b_mac : node_a_mac;
 static volatile uint32_t tx_ok, tx_fail;
+static volatile bool send_done;
+static QueueHandle_t rx_queue;
 
 static void send_cb(const uint8_t *mac, esp_now_send_status_t status) {
     (void)mac; if (status == ESP_NOW_SEND_SUCCESS) tx_ok++; else tx_fail++;
+    send_done = true;
 }
 static void recv_cb(const esp_now_recv_info_t *info, const uint8_t *data, int len) {
     if (len != sizeof(probe_t)) return;
-    probe_t p; memcpy(&p, data, sizeof(p));
-    if (p.magic != MAGIC) return;
-    int rssi = info->rx_ctrl ? info->rx_ctrl->rssi : 127;
-    int noise = info->rx_ctrl ? info->rx_ctrl->noise_floor : 127;
-    printf("RX,%" PRIi64 ",%u,%u,%u,%u,%d,%d\n", esp_timer_get_time(),
-           p.condition, p.sequence, p.rate_id, p.power_quarter_dbm, rssi, noise);
+    if (!info->src_addr || memcmp(info->src_addr, peer_mac, ESP_NOW_ETH_ALEN)) return;
+    rx_event_t event = {0};
+    memcpy(&event.probe, data, sizeof(event.probe));
+    if (event.probe.magic != MAGIC) return;
+    event.rssi = info->rx_ctrl ? info->rx_ctrl->rssi : 127;
+    event.noise = info->rx_ctrl ? info->rx_ctrl->noise_floor : 127;
+    event.rx_time_us = esp_timer_get_time();
+    /* Callbacks run in the Wi-Fi task; never block or write UART here. */
+    (void)xQueueSend(rx_queue, &event, 0);
+}
+static void logger_task(void *arg) {
+    (void)arg;
+    rx_event_t event;
+    for (;;) {
+        if (xQueueReceive(rx_queue, &event, portMAX_DELAY) == pdTRUE) {
+            printf("RX,%" PRIi64 ",%u,%u,%u,%u,%d,%d\n", event.rx_time_us,
+                   event.probe.condition, event.probe.sequence, event.probe.rate_id,
+                   event.probe.power_quarter_dbm, event.rssi, event.noise);
+        }
+    }
 }
 static void wifi_init(void) {
     esp_err_t nvs = nvs_flash_init();
@@ -78,10 +102,15 @@ static void transmitter_task(void *arg) {
         for (uint16_t s=0; s<SAMPLES_PER_CONDITION; ++s) {
             probe_t p={.magic=MAGIC,.condition=condition,.sequence=sequence++,
                 .rate_id=(uint8_t)ri,.power_quarter_dbm=(uint8_t)powers[pi],
-                .tx_time_us=(uint32_t)esp_timer_get_time()};
+                .tx_time_us=(uint64_t)esp_timer_get_time()};
+            send_done = false;
             esp_err_t err=esp_now_send(peer_mac,(const uint8_t *)&p,sizeof(p));
             printf("TX,%" PRIi64 ",%u,%u,%s,%d,%s\n",esp_timer_get_time(),
                    condition,p.sequence,rates[ri].name,powers[pi],esp_err_to_name(err));
+            /* One outstanding send makes delivery callbacks unambiguous. */
+            for (int wait_ms = 0; err == ESP_OK && !send_done && wait_ms < 100; ++wait_ms) {
+                vTaskDelay(pdMS_TO_TICKS(1));
+            }
             vTaskDelay(pdMS_TO_TICKS(SAMPLE_SPACING_MS));
         }
         vTaskDelay(pdMS_TO_TICKS(80));
@@ -92,7 +121,10 @@ static void transmitter_task(void *arg) {
 }
 #endif
 void app_main(void) {
+    rx_queue = xQueueCreate(32, sizeof(rx_event_t));
+    assert(rx_queue);
     wifi_init();
+    xTaskCreate(logger_task,"lm_log",4096,NULL,4,NULL);
 #if CONFIG_LM_ROLE_TX
     xTaskCreate(transmitter_task,"lm_tx",4096,NULL,4,NULL);
 #else
