@@ -12,14 +12,14 @@ it owns both ports):
 sudo systemctl stop verdant-radar-web.service
 source /home/kali/esp/esp-idf-v5.4.2/export.sh
 cd /home/kali/esp32-link-margin-motion
-idf.py -B build-a -D SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.node_a.defaults' build
+idf.py -B build-a -D SDKCONFIG=sdkconfig.node_a -D SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.node_a.defaults' build
 idf.py -B build-a -p /dev/ttyUSB0 flash monitor
 ~~~
 
 Exit monitor with Ctrl-], then:
 
 ~~~sh
-idf.py -B build-b -D SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.node_b.defaults' build
+idf.py -B build-b -D SDKCONFIG=sdkconfig.node_b -D SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.node_b.defaults' build
 idf.py -B build-b -p /dev/ttyUSB1 flash monitor
 sudo systemctl start verdant-radar-web.service
 ~~~
