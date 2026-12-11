@@ -125,6 +125,16 @@ surface stability, and whether reverse direction/CSI/UWB add independent
 evidence. The immediate decisive task is a clean serialized build, then EXP-001
 raw capture. No movement performance claim has been made.
 
+### 2026-12-11 — AN-001 offline analysis scaffold
+
+Status: completed; syntax checked, not run on physical data. The standard-
+library tool tools/analyze_logs.py joins Node A TX and Node B RX records by
+condition/sequence, so inter-board clock synchronization is not assumed. It
+outputs per-condition packet delivery ratio, RSSI median/MAD, noise median,
+quality status, and exploratory robust scores. Its manifest example separates
+empty-training, held-out movement, and held-out empty windows. Python syntax
+and command help completed successfully; no measurement result exists.
+
 ## Chronological amendments
 
 ### 2026-12-11 — FW-001 build attempt
