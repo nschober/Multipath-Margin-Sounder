@@ -5,7 +5,9 @@
 /managed_components/
 
 # Experimental recordings may identify locations/people; commit only after review.
-/data/
+/data/*
+!/data/EXP-001/
+!/data/EXP-001/manifest.example.json
 /logs/
 
 # Local editor and Python state
