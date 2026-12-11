@@ -158,6 +158,12 @@ and expands the transmitted timestamp to 64 bits. Revision B has not completed
 a clean build because repeated host Ninja runs show premature build-file
 recovery after interrupted jobs; it must be compiled before flashing.
 
+Amendment, 2026-12-11: Revision B main source was compiled directly with the
+ESP-IDF 5.4.2 generated compile command and succeeded. The only diagnostic was
+the expected deprecation warning for esp_wifi_config_espnow_rate. Full clean
+link validation remains pending because the host Ninja build was repeatedly
+interrupted; source-level compilation is not a substitute for a complete image.
+
 ### 2026-12-11 — SCM-001 source-control initialization
 
 Status: completed locally; remote publication pending. A Git repository was
