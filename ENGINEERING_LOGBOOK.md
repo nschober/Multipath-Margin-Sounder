@@ -146,3 +146,12 @@ Build products, sdkconfig state, and raw recordings are excluded by .gitignore.
 This keeps personally or site-sensitive experiment data out of the initial
 publication by default. The intended remote repository name is
 esp32-link-margin-motion.
+
+### 2026-12-11 — SCM-002 GitHub publication
+
+Status: completed. Repository published as nschober/Multipath-Margin-Sounder.
+Source, logbook, build sheet, and SVG drawings were uploaded. The initial
+remote history was created through the GitHub contents API because this
+workspace has no outbound Git transport. Local commit 92c4bad preserves the
+same initial source snapshot but has different Git history; synchronize the
+local clone from origin before making the next command-line push.
