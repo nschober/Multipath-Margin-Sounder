@@ -104,7 +104,9 @@ low-level access, custom firmware, and operation beyond manufacturer
 specifications only when there is a concrete technical reason. Distinguish
 supported operation, undocumented behavior, and deliberate operation outside
 specification. Do not invent register functions or assume inaccessible
-measurements can be unlocked.
+measurements can be unlocked. Published operating limits are not automatically
+physical limits, but evidence is required before exceeding them. Distinguish
+temporary instability from permanent damage.
 
 For every potentially damaging experiment, document the hypothesis, capability
 tested, sensing benefit, exact configuration, equipment, measurements, likely
@@ -135,7 +137,8 @@ Treat each direction as a hypothesis, not an established capability:
 8. Evaluate antenna orientation, polarization, spacing, switching, inexpensive
    antenna diversity, and compatibility before proposing wiring.
 9. Evaluate a reference path, antenna, or sensor for separating drift and
-   interference from environmental motion.
+   interference from environmental motion; state its assumptions and whether
+   its benefit justifies its cost and complexity.
 10. Consider hybrid sensing if RF is insufficient, comparing cost, coverage,
     placement, and limitations.
 11. Identify the actual bottleneck before stressing hardware. Overclocking or
@@ -150,6 +153,10 @@ hypothesis, configuration, observation, conclusion, and next decision.
 Establish milestones: hardware access, repeatable data, movement-related
 effect, baseline improvement, and transfer to another environment. Every
 milestone needs a concrete deliverable.
+
+Only after the central hypothesis is supported by physical tests, develop
+automatic startup, saved configuration, connection recovery, a local dashboard,
+and timestamped event logs.
 
 Define intended coverage explicitly. Adaptability does not mean two nodes cover
 every room or floor; determine when additional nodes are necessary and propose
