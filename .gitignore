@@ -1,0 +1,15 @@
+# ESP-IDF generated state
+/build*/
+/sdkconfig
+/sdkconfig.old
+/managed_components/
+
+# Experimental recordings may identify locations/people; commit only after review.
+/data/
+/logs/
+
+# Local editor and Python state
+__pycache__/
+*.py[cod]
+.vscode/
+.idea/
