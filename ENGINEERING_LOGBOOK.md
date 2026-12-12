@@ -147,6 +147,20 @@ nor coverage, and it cannot rule out stale/biased metadata. Next action:
 perform the scripted empty/movement/empty and traffic-control recordings with
 placement, paths, and timestamps recorded before interpreting a motion score.
 
+#### EXP-001-B — Capture-runner smoke test
+
+Status: completed once. Date/time: 2026-12-12 04:47 EST. Objective: verify the
+repeatable capture runner can hand UART ownership from the hub to raw capture
+and back. Configuration: `tools/capture_exp001.sh runner-smoke 5`, with no
+motion/empty condition asserted. Success criterion: nonempty records from both
+ports and `verdant-radar-web.service` active when the command returns. Result:
+the script saved `runner-smoke-20261212T094738Z`, captured 5,606 Node A bytes
+and 4,788 Node B bytes (158 Node A record lines and 134 Node B RX lines), then
+confirmed the hub active. This validates the capture mechanism only. The raw
+files are local under `data/EXP-001/runner-smoke-20261212T094738Z/` and remain
+excluded from Git. Next action is the human-controlled campaign described in
+the README.
+
 ## 6. Firmware and algorithm record
 
 Revision A firmware selects fixed channel 6, four rates (1, 11, 6, 24 Mbps)
