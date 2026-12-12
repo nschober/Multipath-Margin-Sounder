@@ -2,11 +2,13 @@
 /build*/
 /sdkconfig
 /sdkconfig.old
+/sdkconfig.*
 /managed_components/
 
 # Experimental recordings may identify locations/people; commit only after review.
 /data/*
 !/data/EXP-001/
+/data/EXP-001/*
 !/data/EXP-001/manifest.example.json
 /logs/
 
