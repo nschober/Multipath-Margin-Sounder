@@ -7,9 +7,10 @@
 | USB and ESP ROM access | demonstrated | Experiment HW-001. |
 | Board identities | demonstrated | Two ESP32-D0WD-V3 revision 3.1 devices. Carrier-board and antenna models remain unknown. |
 | Core physical hypothesis | proposed | Motion may alter a rate/power-indexed link-margin fingerprint. No movement data exists yet. |
-| Firmware | implemented; compilation underway | Source targets ESP-IDF 5.4.2. No hardware validation. |
+| Firmware | both role-specific images built | ESP-IDF 5.4.2. No physical flash or hardware validation. |
 | Portable deployment | design requirement | Local calibration; no room dimensions are inputs. Coverage is unmeasured. |
-| Physical experiments | not started | Operator must flash boards and preserve serial recordings. |
+| Physical experiments | setup link verified; movement test not started | EXP-001 boot/probe check shows matched packet records, not motion performance. |
+| Hub restoration | required after every flash session | Restart and verify `verdant-radar-web.service` after closing serial monitors. |
 
 ## Drawing register
 
@@ -110,6 +111,42 @@ the two five-minute empty recordings. Rejection: no separation from
 empty/interference, or quality unavailable in over 20 percent of windows.
 These are gates, not measured performance.
 
+#### EXP-001-A — Firmware boot and raw-link capture
+
+Status: completed once, not independently reproduced. Date/time: 2026-12-12
+04:42 EST. Objective: establish that the flashed Node A transmitter and Node B
+receiver exchange the defined raw records before any movement trial. Hypothesis:
+if both role-specific images booted and the ESP-NOW configuration matches, every
+accepted Node A probe should have a same-condition, same-sequence Node B record.
+
+Hardware/placement: H-01 on `/dev/ttyUSB0`, H-02 on `/dev/ttyUSB1`; placement,
+antenna geometry, and environmental state were not recorded and are therefore
+not controlled. Firmware: Revision B, locally built with ESP-IDF 5.4.2. The
+hub service was stopped using `sudo systemctl stop verdant-radar-web.service`,
+both UARTs were configured at 115200 baud/raw mode, and 15 seconds of each
+stream were captured with `cat`; the hub was then restarted and confirmed
+active. An initial `serial.tools.miniterm` attempt failed before serial I/O
+because this noninteractive session has no terminal ioctl; those failure logs
+are preserved beside the successful raw capture.
+
+Predetermined setup success criterion: at least one complete 12-attempt
+condition with callback `ok + fail = 12` and one matching receiver record.
+Measured result: 412 unique Node A TX records, 412 unique Node B RX records,
+412 matched `(condition, sequence)` pairs, zero unmatched records, and zero
+non-`ESP_OK` TX requests. The analysis parsed 35 complete conditions, each
+reported `GOOD`; example condition 40 had PDR 1.0, median RSSI -77 dBm, median
+noise floor -96 dBm, callback 12/0. The analysis has no empty-training window,
+so it correctly produced no threshold or motion score.
+
+Supporting files (local, intentionally ignored by Git because they are site
+recordings): `data/EXP-001/boot-check-20261212T0442EST/raw-serial/node-a.log`,
+`node-b.log`, `manifest.json`, and `analysis/windows.csv`. Interpretation: the
+protocol, UART logging, ESP-NOW delivery callback, and receive metadata work
+for this instantaneous placement. This neither establishes motion sensitivity
+nor coverage, and it cannot rule out stale/biased metadata. Next action:
+perform the scripted empty/movement/empty and traffic-control recordings with
+placement, paths, and timestamps recorded before interpreting a motion score.
+
 ## 6. Firmware and algorithm record
 
 Revision A firmware selects fixed channel 6, four rates (1, 11, 6, 24 Mbps)
@@ -163,6 +200,30 @@ ESP-IDF 5.4.2 generated compile command and succeeded. The only diagnostic was
 the expected deprecation warning for esp_wifi_config_espnow_rate. Full clean
 link validation remains pending because the host Ninja build was repeatedly
 interrupted; source-level compilation is not a substitute for a complete image.
+
+Amendment, 2026-12-11: a clean, serialized ESP-IDF 5.4.2 build of Revision B
+for Node A completed successfully. `build-node-a/link_margin_motion.bin` was
+0xb4060 bytes and fit the configured 1 MiB application partition with 30%
+free. The build emitted the documented deprecation warning for
+`esp_wifi_config_espnow_rate`; no other firmware error was reported. This is a
+build fact only, not a flash, boot, radio, or movement-sensing result.
+
+Amendment, 2026-12-11: the initial Node B build correctly rejected Revision B:
+the disabled `CONFIG_LM_ROLE_TX` boolean is omitted from the receiver
+sdkconfig, while the source incorrectly referenced it unconditionally. The
+firmware now supplies a receiver-safe default of zero and compiles the
+transmitter-only rate/power tables only for Node A. A subsequent clean Node B
+ESP-IDF 5.4.2 build succeeded. `build-node-b/link_margin_motion.bin` was
+0xb3250 bytes, fitting the same 1 MiB application partition with 30% free.
+This verifies both configured images compile and link; it does not verify a
+flash, boot, radio exchange, or sensing claim.
+
+Amendment, 2026-12-11: this engineering session does not have the host serial
+device nodes `/dev/ttyUSB0` or `/dev/ttyUSB1`, even though the boards were
+previously identified from the Raspberry Pi host. Therefore no physical flash
+was attempted here. The reproducible flash procedure is in `README.md`; it
+requires stopping `verdant-radar-web.service` before port access and restarting
+then checking that service after both monitors are closed.
 
 ### 2026-12-11 — SCM-001 source-control initialization
 
