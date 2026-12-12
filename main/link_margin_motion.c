@@ -13,6 +13,11 @@
 #include "freertos/task.h"
 #include "nvs_flash.h"
 
+#ifndef CONFIG_LM_ROLE_TX
+/* Kconfig omits a disabled boolean symbol from sdkconfig. */
+#define CONFIG_LM_ROLE_TX 0
+#endif
+
 #define MAGIC 0x4c4d5331u
 #define SAMPLES_PER_CONDITION 12
 #define SAMPLE_SPACING_MS 25
@@ -28,6 +33,7 @@ typedef struct {
     int8_t noise;
     int64_t rx_time_us;
 } rx_event_t;
+#if CONFIG_LM_ROLE_TX
 typedef struct { wifi_phy_rate_t rate; const char *name; } rate_profile_t;
 static const rate_profile_t rates[] = {
     {WIFI_PHY_RATE_1M_L, "1M_L"}, {WIFI_PHY_RATE_11M_L, "11M_L"},
@@ -35,6 +41,7 @@ static const rate_profile_t rates[] = {
 };
 /* Public API mapping: 8,34,52,72 map to 2,8,13,18 dBm. */
 static const int8_t powers[] = {8,34,52,72};
+#endif
 static const uint8_t *peer_mac = CONFIG_LM_ROLE_TX ? node_b_mac : node_a_mac;
 static volatile uint32_t tx_ok, tx_fail;
 static volatile bool send_done;
