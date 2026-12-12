@@ -27,12 +27,31 @@ sudo systemctl is-active --quiet verdant-radar-web.service && echo "hub running"
 
 Always run the final two commands after exiting Node B's monitor, including if
 one flash fails. They return the serial ports to the cyberdeck hub and verify
-that it restarted. This repository session cannot flash the boards: its
-sandbox does not expose `/dev/ttyUSB0` or `/dev/ttyUSB1`. The operator must run
-the commands above on the Raspberry Pi host that owns those devices.
+that it restarted.
 
-Revision B produced a clean Node A image with ESP-IDF 5.4.2; no firmware has
-been flashed or validated on physical hardware. Log five minutes empty, five minutes with a person crossing the
-link once per 20 seconds, and five minutes empty again. The hypothesis fails
-for a placement when its profile-pattern changes cannot separate movement from
-both empty intervals and an interference-only control.
+Both role-specific images compile and link cleanly with ESP-IDF 5.4.2. A
+15-second physical bring-up capture produced 412 matching ESP-NOW TX/RX records
+with zero send errors. That proves the link and logging path only; it is not a
+movement-sensing result.
+
+## Repeatable EXP-001 capture
+
+`tools/capture_exp001.sh` stops the hub, captures both UARTs at 115200 baud for
+one labeled interval, records provenance, and restarts/verifies the hub even
+if the capture is interrupted. It requires passwordless `sudo` for the existing
+service controls. Start each run only after the specified condition is true:
+
+~~~sh
+cd /home/kali/esp32-link-margin-motion
+./tools/capture_exp001.sh empty-train 300
+./tools/capture_exp001.sh moving-held-out 300
+./tools/capture_exp001.sh empty-held-out 300
+./tools/capture_exp001.sh traffic-control 300
+~~~
+
+For `empty-train` and `empty-held-out`, keep people and moving machinery out of
+the intended sensing area. During `moving-held-out`, one person crosses the
+same planned path once every 20 seconds and records the crossing times. During
+`traffic-control`, keep the area empty while generating ordinary Wi-Fi traffic.
+Do not tune thresholds using the held-out runs. Raw recordings remain local
+under `data/EXP-001/` and are intentionally excluded from Git.
