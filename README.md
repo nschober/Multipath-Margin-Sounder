@@ -5,8 +5,8 @@ not CSI: Node A repeatedly probes Node B through a 4x4 grid of ESP-NOW PHY
 rates and TX-power limits. Node B logs decoded-frame condition, sequence,
 RSSI, and noise floor; Node A logs send requests and MAC delivery callbacks.
 
-Build Node A, then Node B. Stop the cyberdeck service while flashing because it
-owns both serial ports:
+Build Node A, then Node B (stop the cyberdeck service while flashing because
+it owns both ports):
 
 ~~~sh
 sudo systemctl stop verdant-radar-web.service
@@ -31,9 +31,8 @@ that it restarted. This repository session cannot flash the boards: its
 sandbox does not expose `/dev/ttyUSB0` or `/dev/ttyUSB1`. The operator must run
 the commands above on the Raspberry Pi host that owns those devices.
 
-Both Revision B role-specific images compile and link cleanly with ESP-IDF
-5.4.2; no firmware has been flashed or validated on physical hardware. Log five
-minutes empty, five minutes with a person crossing the link once per 20 seconds,
-and five minutes empty again. The hypothesis fails for a placement when its
-profile-pattern changes cannot separate movement from both empty intervals and
-an interference-only control.
+Revision B produced a clean Node A image with ESP-IDF 5.4.2; no firmware has
+been flashed or validated on physical hardware. Log five minutes empty, five minutes with a person crossing the
+link once per 20 seconds, and five minutes empty again. The hypothesis fails
+for a placement when its profile-pattern changes cannot separate movement from
+both empty intervals and an interference-only control.
