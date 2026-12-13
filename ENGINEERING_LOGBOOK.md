@@ -6,7 +6,7 @@
 |---|---|---|
 | USB and ESP ROM access | demonstrated | Experiment HW-001. |
 | Board identities | demonstrated | Two ESP32-D0WD-V3 revision 3.1 devices. Carrier-board and antenna models remain unknown. |
-| Core physical hypothesis | proposed | Motion may alter a rate/power-indexed link-margin fingerprint. No movement data exists yet. |
+| Core physical hypothesis | proposed; baseline captured | Motion may alter a rate/power-indexed link-margin fingerprint. No movement data exists yet. |
 | Firmware | both role-specific images built | ESP-IDF 5.4.2. No physical flash or hardware validation. |
 | Portable deployment | design requirement | Local calibration; no room dimensions are inputs. Coverage is unmeasured. |
 | Physical experiments | setup link verified; movement test not started | EXP-001 boot/probe check shows matched packet records, not motion performance. |
@@ -160,6 +160,47 @@ confirmed the hub active. This validates the capture mechanism only. The raw
 files are local under `data/EXP-001/runner-smoke-20261212T094738Z/` and remain
 excluded from Git. Next action is the human-controlled campaign described in
 the README.
+
+#### EXP-001-C — Empty baseline, interrupted
+
+Status: attempted, incomplete; excluded from calibration and evaluation.
+Date/time: 2026-12-13, started 20:01 UTC. Objective: collect the planned
+five-minute `empty-train` recording after the operator declared the area empty.
+Configuration: `./tools/capture_exp001.sh empty-train 300`. The capture was
+stopped early because the hub needed to be restarted. The runner's cleanup
+restored `verdant-radar-web.service`, which was checked active afterwards.
+
+Observed raw interval: 3,286 Node A TX rows and 3,286 Node B RX rows, spanning
+119.589 seconds by each device's local timestamps. The logs are preserved at
+`data/EXP-001/empty-train-20261213T200104Z/`. No quality, threshold, or motion
+calculation was made from this truncated run. Next action: start a new complete
+300-second empty baseline only when the operator can leave the hub paused for
+the entire interval.
+
+#### EXP-001-D — Empty training baseline, complete
+
+Status: completed once; not independently reproduced. Date/time: 2026-12-13
+15:04–15:09 EST (20:04–20:09 UTC). Objective: collect the predeclared
+five-minute empty-room calibration recording. The operator declared the area
+empty before `./tools/capture_exp001.sh empty-train 300` began. No placement,
+HVAC, door, or background-traffic conditions were recorded; this limits the
+result to this initial environment.
+
+Measured transport result: Node A produced 8,125 TX rows over 299.961 seconds,
+all marked `ESP_OK`. Node B produced 8,124 matching `(condition, sequence)` RX
+rows over 299.813 seconds; one TX had no corresponding RX row. Receiver RSSI
+spanned -60 to -38 dBm and noise-floor metadata was -97 dBm throughout. The
+offline analyzer found 677 GOOD complete condition records (PDR 1.0 for each)
+and one incomplete edge condition; the edge condition is unavailable and must
+not influence calibration. Raw data, manifest, and analysis are local at
+`data/EXP-001/empty-train-20261213T200419Z/`.
+
+The analyzer's in-sample exploratory score was 0 median and 5.6569 at its
+99th percentile. This is a calibration artifact, not a validated threshold:
+it was derived from the training recording and has not been evaluated against
+held-out empty or movement data. Next decisive experiment: a held-out,
+time-annotated movement recording using the fixed firmware/configuration and
+no threshold changes.
 
 ## 6. Firmware and algorithm record
 
