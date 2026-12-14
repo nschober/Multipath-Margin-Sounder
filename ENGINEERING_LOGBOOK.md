@@ -75,6 +75,31 @@ rate/power-indexed measurement vector, quality gating, bidirectional extension,
 and adaptive next-probe selection. Rate control, RSSI, and packet delivery are
 each established. Worldwide novelty is not claimed.
 
+### 2026-12-13 — RESEARCH-002 Cardputer CSI baseline review
+
+Status: source reviewed; not built, flashed, or validated by this project.
+The user-provided `nschober/Cardputer-CSI-Human-Detector` repository targets an
+M5Stack Cardputer ADV (ESP32-S3), not H-01/H-02. Its PlatformIO configuration
+sets `RADAR_FAKE=0` and `RADAR_CSI=1`; its source enables the ESP Wi-Fi CSI
+callback and computes a 50-frame variance of mean CSI amplitude plus a
+mean-sine phase proxy. It normalizes those quantities with adaptive asymmetric
+min/max estimates and forms a 60/40 amplitude/phase motion score.
+
+This is useful as an established CSI ablation baseline and as an example of
+on-device calibration/health UI. It does not validate its own performance: no
+recorded data, detection statistics, placement controls, or held-out evaluation
+were found in the repository. Its display's apparent range/bearing is not a
+physical localization measurement; the source itself fixes bearing because a
+single sensor has no directional data. It cannot run unchanged on the two
+identified ESP32-D0WD-V3 boards because it depends on Cardputer/M5 hardware and
+ESP32-S3 Arduino setup. No code was copied into this project.
+
+Decision: retain the two-node link-margin experiment as the primary hypothesis.
+If its held-out movement test fails or does not beat a simple RSSI baseline,
+acquire or repurpose an ESP32-S3/Cardputer only to run a controlled CSI
+comparison under the same empty/movement/traffic protocol. Do not infer an
+advance from its user interface or adaptive threshold alone.
+
 Conditional upgrade: two Qorvo DWM3001CDK boards, one per node, are the minimum
 path-resolved alternative. Qorvo documents accumulator CIR access for the
 DW3000/DW3110 family. Current observed single-unit price: USD 29.50, accessed
