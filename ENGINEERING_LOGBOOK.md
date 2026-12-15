@@ -271,6 +271,36 @@ control with the same placement. If it also exceeds the frozen baseline nearly
 continuously, the current absolute link-margin score fails the drift-resistance
 requirement and must be revised before further movement claims.
 
+#### EXP-001-F — Held-out empty drift control
+
+Status: completed; rejects Version 1 absolute-score interpretation. Date/time:
+2026-12-14 23:04–23:09 EST (2026-12-15 04:04–04:09 UTC). Objective: determine
+whether the all-above-threshold result in EXP-001-E was specific to commanded
+movement. The operator declared the area empty; the capture used
+`./tools/capture_exp001.sh empty-held-out 300` with unchanged hardware and
+firmware.
+
+Measured transport result: 8,184 TX and 8,184 RX rows over 299.88 seconds,
+zero non-`ESP_OK` sends, and receiver RSSI -71 to -50 dBm. The frozen
+baseline-only comparison produced 682/682 usable empty-control conditions
+above the same 1.0 threshold, with median score 4.031 and maximum 4.153:
+effectively the same result as the movement run (687/687 above; median 4.031;
+maximum 4.153). Raw data and output are local at
+`data/EXP-001/empty-held-out-20261215T040428Z/`.
+
+An exploratory common-mode-cancelled RSSI surface diagnostic was preserved in
+`tools/explore_surface_shape.py` and syntax-checked. It subtracts each complete
+16-profile sweep's median RSSI before comparison. Scores were: baseline p99
+0.538; movement median/p99 0.861/1.035; empty control median/p99 0.786/1.035.
+The empty control remains too similar to movement to support discrimination.
+
+Conclusion: the one-way Version 1 protocol is operational but fails the
+required drift-resistance test. It must not be represented as a motion detector
+or used to generate events. The next protocol revision must add interleaved
+bidirectional observations and an explicit common-mode reference/quality
+measurement; a fresh calibration and held-out controls will be required after
+the revision.
+
 ## 6. Firmware and algorithm record
 
 Revision A firmware selects fixed channel 6, four rates (1, 11, 6, 24 Mbps)
