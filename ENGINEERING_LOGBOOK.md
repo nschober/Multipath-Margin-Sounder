@@ -348,6 +348,22 @@ range measurement. Raw files are local at
 operation, not drift rejection or movement sensing. Next action: add a
 direction-aware V2 analysis path, then capture a new empty baseline.
 
+### 2026-12-14 — AN-002 reciprocal direction-aware parser
+
+Status: implemented and tested on EXP-002-A, not a motion evaluator. The new
+`tools/analyze_reciprocal_v2.py` joins the four records for each
+`(condition, sequence)`: A's `TX,AB`, B's `RX,AB`, B's `TX,BA`, and A's
+`RX,BA`. It writes forward/reverse PDR, each direction's RSSI median/MAD,
+common-mode RSSI, directional asymmetry, noise, and a bidirectional quality
+gate. It does not label movement or emit a motion decision.
+
+Python compilation and a run against EXP-002-A succeeded: 40 observed
+conditions, all GOOD, mean A→B PDR 1.0, and mean B→A PDR 1.0. Example profile
+condition 35 measured A→B RSSI -50 dBm, B→A RSSI -51 dBm, and asymmetry +1 dB.
+These values are raw observability facts, not calibrated path loss or proof of
+reciprocity. Next action: collect a fresh Revision C empty-training recording
+before defining a baseline for common-mode or asymmetry features.
+
 ## 6. Firmware and algorithm record
 
 Revision A firmware selects fixed channel 6, four rates (1, 11, 6, 24 Mbps)
