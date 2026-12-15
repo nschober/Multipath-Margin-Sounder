@@ -301,6 +301,53 @@ bidirectional observations and an explicit common-mode reference/quality
 measurement; a fresh calibration and held-out controls will be required after
 the revision.
 
+### 2026-12-14 — FW-002 reciprocal protocol revision
+
+Status: implemented and compiled; physical flash/bring-up pending. Revision C
+replaces the one-way probe frame with a typed frame. Node A is now the
+coordinator: for each rate/power sample it sends an `AB` probe and waits up to
+120 ms for a matching `BA` reply. Node B queues valid probes outside the Wi-Fi
+callback, applies the requested supported rate/power in a task, and returns the
+same condition/sequence as a reply. Both directions log RSSI/noise metadata;
+the coordinator logs reply count and timeout count per condition.
+
+This does not create independent sensors or a calibrated reciprocal channel:
+the measurements remain sequential and share one propagation environment. It
+does make timing/direction disagreement observable, allowing a later quality
+gate to reject decisions when a one-direction-only change is more plausibly
+radio state or interference. Both ESP-IDF 5.4.2 images completed clean builds:
+`build-reciprocal-a/link_margin_motion.bin` (0xb4110 bytes) and
+`build-reciprocal-b/link_margin_motion.bin` (0xb3ff0 bytes), each fitting the
+1 MiB application partition with 30% free. The deprecated public global
+ESP-NOW rate API warning remains; no undocumented radio control is used.
+
+Amendment, 2026-12-14: `idf.py flash` attempted an unnecessary CMake
+regeneration and failed before writing either board because the old generated
+role sdkconfig omitted `CONFIG_ESP_REV_MIN_FULL`. The already-built binaries
+were instead flashed with the ESP-IDF Python environment's `esptool` command,
+using the exact bootloader, partition-table, flash mode, frequency, size, and
+addresses printed by the successful builds. Hash verification succeeded for
+both Node A and Node B. This was a build-tool configuration issue, not a board
+or serial failure.
+
+#### EXP-002-A — Reciprocal protocol bring-up
+
+Status: completed once; setup proof only. Date/time: 2026-12-14 23:31 EST
+(2026-12-15 04:31 UTC). Objective: verify the freshly flashed reciprocal
+protocol before recalibration. Configuration: `./tools/capture_exp001.sh
+reciprocal-bringup 15`; it stopped the hub, captured both raw UART streams for
+15 seconds, then restored and verified the hub active.
+
+Result: 478 coordinator `TX,AB` records, 478 coordinator `RX,BA` records, 478
+responder `RX,AB` records, and 478 responder `TX,BA` records. The sampled
+condition/sequence keys match in both directions. A representative exchange
+had the A transmit at 13,210,155 us and its B→A reception at 13,214,335 us,
+roughly 4.18 ms later; this includes queueing and radio turnaround and is not a
+range measurement. Raw files are local at
+`data/EXP-001/reciprocal-bringup-20261215T043101Z/`. This validates protocol
+operation, not drift rejection or movement sensing. Next action: add a
+direction-aware V2 analysis path, then capture a new empty baseline.
+
 ## 6. Firmware and algorithm record
 
 Revision A firmware selects fixed channel 6, four rates (1, 11, 6, 24 Mbps)
