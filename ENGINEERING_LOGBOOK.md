@@ -242,6 +242,35 @@ The hub was restored and verified active afterwards. Raw readiness data is
 local at `data/EXP-001/readiness-check-20261215T034224Z/`. This demonstrates
 equipment and link readiness, not movement sensing or coverage.
 
+#### EXP-001-E — Held-out movement run, interpretation pending control
+
+Status: completed capture; motion claim not supported yet. Date/time: 2026-12-14
+22:48–22:53 EST (2026-12-15 03:48–03:53 UTC). Objective: record a held-out
+five-minute movement interval after the operator was asked to cross the planned
+path about every 20 seconds. Firmware, channel, profile grid, and analysis
+configuration were unchanged from the empty training run. Exact crossing times
+were not recorded, so per-crossing detection rate and delay cannot be measured.
+
+Measured transport result: 8,249 Node A TX rows and 8,249 Node B RX rows over
+299.96 seconds; all keys matched and all sends were `ESP_OK`. RSSI spanned -69
+to -50 dBm and noise-floor metadata was -96 dBm. Raw data is local at
+`data/EXP-001/moving-held-out-20261215T034833Z/`.
+
+`tools/compare_exp001.py` was added and syntax-checked to compute
+condition-level features against a baseline-only, leave-one-out 99th-percentile
+threshold. The empty baseline threshold was 1.0; 687/687 usable conditions in
+this run exceeded it (median score 4.031, maximum 4.153). This is evidence of
+a whole-link distribution shift, not evidence that each excursion was caused
+by a person. Because the runs were separated in time and an empty held-out
+control has not yet been captured, plausible explanations include movement,
+antenna/placement change, channel/interference change, or radio drift.
+
+Decision: do not report detection performance and do not tune the threshold.
+Next decisive experiment: capture an immediate five-minute `empty-held-out`
+control with the same placement. If it also exceeds the frozen baseline nearly
+continuously, the current absolute link-margin score fails the drift-resistance
+requirement and must be revised before further movement claims.
+
 ## 6. Firmware and algorithm record
 
 Revision A firmware selects fixed channel 6, four rates (1, 11, 6, 24 Mbps)
