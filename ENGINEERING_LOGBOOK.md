@@ -227,6 +227,21 @@ held-out empty or movement data. Next decisive experiment: a held-out,
 time-annotated movement recording using the fixed firmware/configuration and
 no threshold changes.
 
+#### HW-002 — Pre-movement equipment readiness check
+
+Status: completed once. Date/time: 2026-12-14 22:42 EST (2026-12-15 03:42 UTC).
+Objective: verify host service, USB interfaces, flashed firmware, and packet
+exchange before the held-out movement run. Non-disruptive checks found
+`verdant-radar-web.service` active, listening on TCP 8765, and owning two
+present CP2102 USB-UART interfaces at `/dev/ttyUSB0` and `/dev/ttyUSB1`.
+
+A ten-second `./tools/capture_exp001.sh readiness-check 10` then briefly
+released the ports and recorded 272 unique Node A TX records, all `ESP_OK`, and
+272 unique Node B RX records; all 272 `(condition, sequence)` keys matched.
+The hub was restored and verified active afterwards. Raw readiness data is
+local at `data/EXP-001/readiness-check-20261215T034224Z/`. This demonstrates
+equipment and link readiness, not movement sensing or coverage.
+
 ## 6. Firmware and algorithm record
 
 Revision A firmware selects fixed channel 6, four rates (1, 11, 6, 24 Mbps)
