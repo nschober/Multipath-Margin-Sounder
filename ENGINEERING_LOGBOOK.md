@@ -364,6 +364,24 @@ These values are raw observability facts, not calibrated path loss or proof of
 reciprocity. Next action: collect a fresh Revision C empty-training recording
 before defining a baseline for common-mode or asymmetry features.
 
+### 2026-12-16 — HUB-001 reciprocal telemetry configuration and USB outage
+
+Status: hub parser configuration completed; V2 baseline blocked by missing
+physical USB devices. A scheduled `v2-empty-train` capture did not open either
+UART and produced no experiment data: `/dev/ttyUSB0` was absent at startup,
+then a 30-second re-enumeration check confirmed both `/dev/ttyUSB0` and
+`/dev/ttyUSB1` absent. `lsusb` showed no ESP32 CP2102 bridge. This is a
+physical USB/power/cable/hub state, not a firmware or sampling result.
+
+At the user's request, the Verdant hub at `/home/kali/verdant-cyberdeck` was
+configured to parse reciprocal-v2 `TX,AB/BA` and `RX,AB/BA` rows as link-health
+telemetry. It retains forward/reverse counts and receive RSSI/noise, labels the
+dashboard state as uncalibrated reciprocal telemetry, and does not convert it
+to CSI or a motion score. Python syntax and representative-line parsing passed.
+`verdant-radar-web.service` was restarted, confirmed active, and confirmed
+listening on TCP 8765. Next action: reconnect/power both ESP32 USB data paths;
+then rerun the V2 empty baseline without changing firmware or analysis.
+
 ## 6. Firmware and algorithm record
 
 Revision A firmware selects fixed channel 6, four rates (1, 11, 6, 24 Mbps)
